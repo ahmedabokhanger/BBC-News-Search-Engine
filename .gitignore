@@ -1,0 +1,11 @@
+
+__pycache__/
+*.py[cod]
+.env
+.venv/
+venv/
+.ipynb_checkpoints/
+cloudflared-linux-amd64.deb
+flask.log
+cloudflare.log
+cloudflare_new.log
