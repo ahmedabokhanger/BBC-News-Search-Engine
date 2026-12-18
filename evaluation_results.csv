@@ -1,0 +1,11 @@
+Query,Category,P@10,Recall,AP,Judged Documents,Status
+oil prices rise,business,0.7,1.0,0.8857,10,Calculated
+company market shares,business,0.5,1.0,0.3544,8,Calculated
+election campaign,politics,1.0,1.0,1.0,10,Calculated
+government minister policy,politics,1.0,1.0,1.0,10,Calculated
+football team match,sport,0.8,1.0,0.9318,10,Calculated
+cricket championship,sport,0.8,1.0,0.7481,10,Calculated
+computer technology,tech,0.8,1.0,0.8835,10,Calculated
+mobile phone technology,tech,1.0,1.0,1.0,10,Calculated
+film music entertainment,entertainment,0.7,1.0,0.8571,9,Calculated
+television movie,entertainment,0.8,1.0,1.0,10,Calculated

@@ -1,0 +1,12 @@
+query,category,operator
+oil prices rise,business,AND
+company market shares,business,OR
+election campaign,politics,AND
+government minister policy,politics,OR
+football team match,sport,AND
+cricket championship,sport,OR
+computer technology,tech,OR
+mobile phone technology,tech,AND
+film music entertainment,entertainment,OR
+television movie,entertainment,AND
+

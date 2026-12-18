@@ -1,5 +1,4 @@
-
-Flask
-pandas
-nltk
-gunicorn
+Flask>=3.0,<4.0
+pandas>=2.0,<3.0
+nltk>=3.8,<4.0
+gunicorn>=21.0,<24.0

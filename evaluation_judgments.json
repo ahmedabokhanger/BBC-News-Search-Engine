@@ -1,0 +1,159 @@
+{
+    "[\"oil prices rise\", \"business\"]": {
+        "681": true,
+        "1221": false,
+        "728": true,
+        "811": true,
+        "12": true,
+        "809": true,
+        "1882": false,
+        "2104": false,
+        "96": true,
+        "2003": true
+    },
+    "[\"oil prices rise\", \"all\"]": {
+        "681": true,
+        "12": true,
+        "2003": false,
+        "2104": true,
+        "809": false,
+        "1882": false
+    },
+    "[\"team\", \"all\"]": {
+        "392": false,
+        "989": true,
+        "1967": false
+    },
+    "[\"syria\", \"all\"]": {
+        "408": true
+    },
+    "[\"fresh food\", \"all\"]": {
+        "1067": true,
+        "747": true,
+        "1144": true,
+        "323": true,
+        "2007": true,
+        "502": false,
+        "53": false,
+        "137": false,
+        "1755": false,
+        "2210": true
+    },
+    "[\"iran\", \"all\"]": {
+        "955": true,
+        "1250": true,
+        "1592": true,
+        "207": false
+    },
+    "[\"company market shares\", \"business\"]": {
+        "1255": true,
+        "64": true,
+        "593": true,
+        "83": true,
+        "1274": true,
+        "449": false,
+        "1515": false,
+        "1495": false
+    },
+    "[\"company market shares\", \"all\"]": {
+        "1255": false,
+        "593": true,
+        "1274": false,
+        "64": true
+    },
+    "[\"election campaign\", \"politics\"]": {
+        "1594": true,
+        "978": true,
+        "516": true,
+        "1538": true,
+        "1082": true,
+        "1317": true,
+        "2197": true,
+        "2152": true,
+        "260": true,
+        "197": true
+    },
+    "[\"government minister policy\", \"politics\"]": {
+        "702": true,
+        "1040": true,
+        "2203": true,
+        "1205": true,
+        "414": true,
+        "824": true,
+        "207": true,
+        "1843": true,
+        "567": true,
+        "1847": true
+    },
+    "[\"football team match\", \"sport\"]": {
+        "187": false,
+        "1678": true,
+        "289": true,
+        "90": true,
+        "77": true,
+        "989": false,
+        "1672": true,
+        "1711": true,
+        "73": true,
+        "1469": true
+    },
+    "[\"cricket championship\", \"sport\"]": {
+        "1900": true,
+        "587": true,
+        "1727": false,
+        "1948": true,
+        "1170": true,
+        "484": true,
+        "488": true,
+        "93": true,
+        "222": true,
+        "289": false
+    },
+    "[\"computer technology\", \"tech\"]": {
+        "1950": true,
+        "573": true,
+        "844": true,
+        "508": false,
+        "793": true,
+        "1880": true,
+        "1726": true,
+        "1062": false,
+        "1130": true,
+        "971": true
+    },
+    "[\"mobile phone technology\", \"tech\"]": {
+        "27": true,
+        "1976": true,
+        "340": true,
+        "2076": true,
+        "2008": true,
+        "859": true,
+        "1049": true,
+        "889": true,
+        "1754": true,
+        "2029": true
+    },
+    "[\"film music entertainment\", \"entertainment\"]": {
+        "761": true,
+        "131": true,
+        "390": true,
+        "84": false,
+        "1459": true,
+        "984": true,
+        "406": false,
+        "163": true,
+        "686": true
+    },
+    "[\"television movie\", \"entertainment\"]": {
+        "648": true,
+        "100": true,
+        "1852": true,
+        "1152": true,
+        "1789": true,
+        "423": true,
+        "1351": true,
+        "1654": false,
+        "2028": false,
+        "1047": true
+    }
+}

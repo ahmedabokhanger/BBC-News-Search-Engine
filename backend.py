@@ -122,7 +122,7 @@ def cosine_similarity(vec1, vec2):
     return dot_product / (norm1 * norm2)
 
 
-# TF-IDF Search
+# TF-IDF Search using Inverted Index
 
 def search(query, category="All"):
 
@@ -138,17 +138,24 @@ def search(query, category="All"):
         for word, count in query_tf.items()
     }
 
+    candidate_ids = set()
+
+    for word in query_vector:
+        candidate_ids.update(inverted_index.get(word, []))
+
+    category = category.strip().lower()
+
     results = []
 
-    for doc_id, doc_vector in enumerate(tfidf_documents):
+    for doc_id in candidate_ids:
 
-        if category != "All":
-            if df.iloc[doc_id]["category"] != category:
+        if category != "all":
+            if str(df.iloc[doc_id]["category"]).lower() != category:
                 continue
 
         score = cosine_similarity(
             query_vector,
-            doc_vector
+            tfidf_documents[doc_id]
         )
 
         if score > 0:
@@ -267,6 +274,108 @@ def api_search():
         "total_results": len(articles),
         "results": articles
     })
+
+
+import json
+import os
+from flask import request, jsonify
+
+EVALUATION_FILE = os.path.join(BASE_PATH, "evaluation_judgments.json")
+
+
+def load_judgments():
+    if not os.path.exists(EVALUATION_FILE):
+        return {}
+    with open(EVALUATION_FILE, "r") as f:
+        return json.load(f)
+
+
+def save_judgments(data):
+    with open(EVALUATION_FILE, "w") as f:
+        json.dump(data, f, indent=4)
+
+
+@app.route("/api/evaluation/label", methods=["POST"])
+def evaluation_label():
+    data = request.get_json() or {}
+    query = data.get("query", "").strip().lower()
+    category = data.get("category", "All").lower()
+    doc_id = data.get("doc_id")
+    relevant = data.get("relevant")
+
+    if not query or not isinstance(relevant, bool):
+        return jsonify({"error": "Invalid data"}), 400
+
+    try:
+        doc_id = int(doc_id)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Invalid document ID"}), 400
+
+    if not 0 <= doc_id < N:
+        return jsonify({"error": "Document not found"}), 404
+
+    key = json.dumps([query, category])
+    judgments = load_judgments()
+    judgments.setdefault(key, {})[str(doc_id)] = relevant
+    save_judgments(judgments)
+
+    return jsonify({"message": "Judgment saved"})
+
+
+@app.route("/api/evaluation/calculate", methods=["POST"])
+def calculate_evaluation():
+    data = request.get_json() or {}
+    query = data.get("query", "").strip()
+    method = data.get("method", "tfidf").lower()
+    category = data.get("category", "All")
+    operator = data.get("operator", "AND").upper()
+
+    if not query or method not in ["tfidf", "boolean"]:
+        return jsonify({"error": "Invalid input"}), 400
+
+    if method == "tfidf":
+        results = search(query, category)
+        ranked_ids = [doc_id for doc_id, score in results[:10]]
+    else:
+        ranked_ids = boolean_search(query, operator, category)[:10]
+
+    key = json.dumps([query.lower(), category.lower()])
+    judgments = load_judgments().get(key, {})
+
+    if not judgments:
+        return jsonify({"error": "Judge documents first"}), 400
+
+    relevant_ids = {
+        int(doc_id) for doc_id, value in judgments.items()
+        if value is True
+    }
+
+    relevant_retrieved = [
+        doc_id for doc_id in ranked_ids if doc_id in relevant_ids
+    ]
+
+    p10 = len(relevant_retrieved) / 10
+    recall = (
+        len(relevant_retrieved) / len(relevant_ids)
+        if relevant_ids else 0
+    )
+
+    count = 0
+    precision_sum = 0
+
+    for rank, doc_id in enumerate(ranked_ids, 1):
+        if doc_id in relevant_ids:
+            count += 1
+            precision_sum += count / rank
+
+    ap = precision_sum / len(relevant_ids) if relevant_ids else 0
+
+    return jsonify({
+        "precision_at_10": round(p10, 4),
+        "recall": round(recall, 4),
+        "average_precision": round(ap, 4)
+    })
+
 
 
 if __name__ == "__main__":
