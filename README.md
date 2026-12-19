@@ -66,10 +66,15 @@ The project uses the BBC News dataset containing **2,225 articles** across five 
 - `sport`
 - `tech`
 
-Dataset source:
+## Dataset
 
-https://mlg.ucd.ie/files/datasets/bbc-fulltext.zip
+The project uses the BBC News Dataset containing 2,225 articles
+across five categories.
 
+- Original dataset: `bbc-text.csv`
+- Processed dataset: `data/bbc_processed.csv`
+
+[Download BBC News Dataset](https://storage.googleapis.com/download.tensorflow.org/data/bbc-text.csv)
 ### Processed Dataset
 
 The processed dataset is included in:
