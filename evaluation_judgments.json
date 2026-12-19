@@ -155,5 +155,14 @@
         "1654": false,
         "2028": false,
         "1047": true
+    },
+    "[\"football\", \"all\"]": {
+        "1469": true
+    },
+    "[\"cricket championship\", \"all\"]": {
+        "1703": true,
+        "1727": true,
+        "1948": false,
+        "1170": true
     }
 }

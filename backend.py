@@ -206,11 +206,15 @@ def prepare_article(doc_id, score=None):
 
     article = df.iloc[doc_id]
 
+    article_text = str(article["processed_text"])
+    title = " ".join(article_text.split()[:8]).title()
+
     return {
         "doc_id": int(doc_id),
+        "title": title,
         "category": str(article["category"]),
         "score": round(float(score), 4) if score is not None else None,
-        "text": str(article["processed_text"][:500])
+        "text": article_text
     }
 
 

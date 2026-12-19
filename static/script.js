@@ -139,7 +139,7 @@ function displayResults(data) {
 
         const title = document.createElement("h3");
         title.style.margin = "15px 0";
-        title.textContent = `Document ${article.doc_id}`;
+        title.textContent = article.title || `Document ${article.doc_id}`;
 
         const score = document.createElement("p");
         score.style.color = "#60A5FA";
@@ -152,7 +152,30 @@ function displayResults(data) {
         const text = document.createElement("p");
         text.style.color = "#94A3B8";
         text.style.lineHeight = "1.8";
-        text.textContent = article.text;
+
+        const fullText = article.text || "";
+        const previewLength = 300;
+        let expanded = false;
+
+        text.textContent = fullText.length > previewLength
+            ? fullText.substring(0, previewLength) + "..."
+            : fullText;
+
+        const moreButton = document.createElement("button");
+        moreButton.className = "judgment-button";
+        moreButton.textContent = "See More";
+
+        moreButton.onclick = () => {
+            expanded = !expanded;
+
+            text.textContent = expanded
+                ? fullText
+                : fullText.substring(0, previewLength) + "...";
+
+            moreButton.textContent = expanded
+                ? "See Less"
+                : "See More";
+        };
 
         const relevantButton = document.createElement("button");
         relevantButton.className = "judgment-button";
@@ -172,6 +195,11 @@ function displayResults(data) {
         card.appendChild(title);
         card.appendChild(score);
         card.appendChild(text);
+
+        if (fullText.length > previewLength) {
+            card.appendChild(moreButton);
+        }
+
         card.appendChild(relevantButton);
         card.appendChild(notRelevantButton);
 
