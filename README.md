@@ -1,415 +1,362 @@
-[README_BBC_News_Search_Engine.md](https://github.com/user-attachments/files/36593869/README_BBC_News_Search_Engine.md)
 # BBC News Search Engine
 
-An Information Retrieval (IR) project that searches a collection of
-**2,225 BBC news articles** using two retrieval approaches:
+**Information Retrieval & Web Search Project (DSC3101)**
 
--   **TF-IDF with Cosine Similarity** for ranked retrieval.
--   **Boolean Retrieval** using `AND` and `OR` operators.
+An Information Retrieval (IR) project that searches a collection of **2,225 BBC news articles** using two retrieval approaches:
 
-The project includes text preprocessing, an inverted index,
-document-frequency data, a Flask backend, and a browser-based search
-interface.
+- **TF-IDF with Cosine Similarity** for ranked retrieval.
+- **Boolean Retrieval** using `AND` and `OR` operators.
 
-------------------------------------------------------------------------
+The project includes text preprocessing, an inverted index, document-frequency data, a Flask backend, and a browser-based search interface.
+
+---
 
 ## Table of Contents
 
-1.  [Project Overview](#project-overview)
-2.  [Objectives](#objectives)
-3.  [Dataset](#dataset)
-4.  [Technologies](#technologies)
-5.  [Notebook Workflow](#notebook-workflow)
-6.  [Information Retrieval Methods](#information-retrieval-methods)
-7.  [Web Application](#web-application)
-8.  [Project Structure](#project-structure)
-9.  [Installation](#installation)
-10. [Running the Application](#running-the-application)
-11. [API Usage](#api-usage)
-12. [Testing in Google Colab](#testing-in-google-colab)
-13. [Important Notes](#important-notes)
-14. [Team](#team)
+1. Project Overview
+2. Objectives
+3. Dataset
+4. Technologies
+5. Text Preprocessing
+6. Information Retrieval Methods
+7. Search Evaluation
+8. Web Application
+9. Project Architecture
+10. Project Structure
+11. Installation
+12. Running the Application
+13. API Usage
+14. Testing
+15. Important Notes
+16. Team
 
-------------------------------------------------------------------------
+---
 
-## Project Overview
+## 1. Project Overview
 
-The system allows a user to search BBC news articles by entering
-keywords and selecting a retrieval method.
+The system allows users to search BBC news articles by entering keywords and selecting a retrieval method.
 
-For ranked search, the system calculates TF-IDF weights and compares the
-query vector with document vectors using cosine similarity. The most
-similar documents are returned first.
+For ranked search, the system calculates TF-IDF weights and compares the query vector with document vectors using cosine similarity. The most similar documents are returned first.
 
-For Boolean search, the system uses an inverted index to retrieve
-documents that contain either **all** query terms (`AND`) or **at least
-one** query term (`OR`).
+For Boolean search, the system uses an inverted index to retrieve documents that contain either **all** query terms (`AND`) or **at least one** query term (`OR`).
 
 Users can also filter results by news category.
 
-## Objectives
+The application returns up to 10 search results and provides relevance evaluation functionality.
 
--   Prepare and normalize the BBC news text.
--   Build an inverted index mapping each term to the documents that
-    contain it.
--   Calculate Document Frequency (DF) for every indexed term.
--   Implement TF-IDF document and query representations.
--   Rank documents using cosine similarity.
--   Implement Boolean `AND` and `OR` retrieval.
--   Provide a Flask API to connect the retrieval logic to a web
-    interface.
--   Allow users to choose the search method, Boolean operator, and news
-    category.
+## 2. Objectives
 
-## Dataset
+- Prepare and normalize BBC news text.
+- Build an inverted index mapping terms to document IDs.
+- Calculate Document Frequency (DF) for indexed terms.
+- Implement TF-IDF document and query representations.
+- Rank documents using cosine similarity.
+- Implement Boolean AND and OR retrieval.
+- Provide category filtering.
+- Develop a Flask backend and web-based search interface.
+- Evaluate search performance using standard IR metrics.
 
-The notebook loads a CSV file named `bbc-text.csv`.
+## 3. Dataset
 
-The dataset contains **2,225 articles** divided into five categories:
+The project uses the BBC News dataset containing **2,225 articles** across five categories:
 
--   `business`
--   `entertainment`
--   `politics`
--   `sport`
--   `tech`
+- `business`
+- `entertainment`
+- `politics`
+- `sport`
+- `tech`
 
-The original dataset is expected at:
+Dataset source:
 
-``` text
-/content/bbc-text.csv
-```
+https://mlg.ucd.ie/files/datasets/bbc-fulltext.zip
 
-After preprocessing, the notebook saves a reduced dataset containing
-only the category and processed article text:
+### Processed Dataset
 
-``` text
-data/processed/bbc_processed.csv
-```
+The processed dataset is included in:
 
-The processed CSV contains:
+`data/bbc_processed.csv`
 
-  Column             Description
-  ------------------ ---------------------------------------
-  `category`         Article category
-  `processed_text`   Preprocessed and stemmed article text
+It contains two columns:
 
-> The raw `bbc-text.csv` dataset is an input to the notebook. It is not
-> generated by the notebook. Make sure you have the dataset and place it
-> at the expected path before running the first cells.
+| Column | Description |
+|---|---|
+| `category` | Article category |
+| `processed_text` | Preprocessed and stemmed article text |
 
-## Technologies
+The processed dataset is used directly by the search engine.
 
-  Technology                   Purpose
-  ---------------------------- -------------------------------------------
-  Python                       Main programming language
-  Pandas                       Loading and manipulating the dataset
-  NLTK                         English stop-word removal and stemming
-  Regular Expressions (`re`)   Tokenizing text
-  JSON                         Saving and loading the indexes
-  Math                         TF-IDF and cosine similarity calculations
-  Flask                        Backend web server and search API
-  HTML                         Search page structure
-  CSS                          User interface styling
-  JavaScript                   Search interaction and displaying results
-  Google Colab                 Notebook development and testing
+The original dataset is an input to the preprocessing workflow and is not required to run the already-built search application.
 
-## Notebook Workflow
+## 4. Technologies
 
-The notebook `BBC_News_Search_Engine.ipynb` contains the project
-implementation. Its workflow is organized into the following stages.
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Pandas | Dataset loading and manipulation |
+| NLTK | Stop-word removal and stemming |
+| PorterStemmer | Word stemming |
+| Regular Expressions | Text tokenization |
+| JSON | Storing inverted index and DF |
+| Flask | Backend web server and API |
+| HTML | Search page structure |
+| CSS | User interface styling |
+| JavaScript | Search interaction and result display |
+| Google Colab | Notebook development and testing |
+| Git & GitHub | Version control and project hosting |
 
-### 1. Load and inspect the dataset
+## 5. Text Preprocessing
 
-The notebook loads `bbc-text.csv` with Pandas and checks:
+The text preprocessing workflow consists of the following steps:
 
--   Dataset dimensions.
--   Column names.
--   Number of articles in each category.
--   Missing values.
+### A. Case Folding
 
-This stage helps verify the input data before processing it.
+Convert all text to lowercase so words such as `Football` and `football` are treated as the same term.
 
-### 2. Text preprocessing
+### B. Tokenization
 
-The notebook applies the following operations in order:
+Extract alphabetic tokens using regular expressions:
 
-**A. Case folding**
-
-Convert text to lowercase so that words such as `Football` and
-`football` are treated as the same term.
-
-**B. Tokenization**
-
-Use the regular expression below to extract alphabetic tokens:
-
-``` python
+```python
 re.findall(r"\b[a-z]+\b", text)
 ```
 
-This separates the text into individual words and excludes punctuation
-and numeric characters.
+### C. Stop-word Removal
 
-**C. Stop-word removal**
+Remove common English words using the NLTK English stop-word list.
 
-Remove common English words using the NLTK English stop-word list. These
-words often contribute little to distinguishing the topic of an article.
+### D. Stemming
 
-**D. Stemming**
+Apply NLTK's `PorterStemmer` to reduce words to their stems.
 
-Apply NLTK's `PorterStemmer` to reduce words to their stem. For example,
-different grammatical forms can be mapped to a common representation.
+### E. Save Processed Data
 
-**E. Save processed data**
+The processed text is joined into a single string and saved in:
 
-Join the stemmed tokens back into a single string and save:
+`data/bbc_processed.csv`
 
-``` text
-data/processed/bbc_processed.csv
+Only the category and processed text are retained.
+
+## 6. Information Retrieval Methods
+
+### A. Inverted Index
+
+The inverted index maps each term to the list of document IDs containing that term.
+
+Example:
+
+```text
+football -> [8, 14, 25, 77]
+world    -> [8, 14, 108, 119]
 ```
 
-Only `category` and `processed_text` are retained in this output.
+The system also calculates Document Frequency (DF), which represents the number of documents containing a particular term.
 
-### 3. Build the inverted index
+The index files are:
 
-The notebook creates an inverted index using a Python
-`defaultdict(list)`.
+- `index/inverted_index.json`
+- `index/df_frequency.json`
 
-The structure is:
+### B. TF-IDF
 
-``` text
-term -> [document IDs containing that term]
-```
+Term Frequency measures how often a term appears in a document.
 
-For each document:
+Inverse Document Frequency measures how important a term is across the document collection.
 
-1.  Split the processed text into words.
-2.  Convert the words to a set so a term is added only once per
-    document.
-3.  Add the document ID to the posting list for each term.
-4.  Sort each posting list.
+The system uses:
 
-The notebook also calculates **Document Frequency (DF)**:
+\[
+IDF(t)=\log\left(\frac{N}{DF(t)}\right)
+\]
 
-\[ DF(t) = `\text{number of documents containing term }`{=tex} t \]
-
-The index is saved in JSON format:
-
-``` text
-index/inverted_index.json
-index/df_frequency.json
-```
-
-The first file stores the posting lists. The second stores the document
-frequency for each term.
-
-### 4. Load and validate the index
-
-The notebook reloads both JSON files and checks that the saved index can
-be used.
-
-It also inspects example terms such as `footbal`, their posting lists,
-and their DF values.
-
-### 5. Prepare documents for ranking
-
-The processed article text is split into tokens and stored as a list of
-documents.
-
-The total number of documents is represented by `N`.
-
-### 6. Calculate Term Frequency (TF)
-
-Term Frequency counts how many times a term occurs in a document:
-
-\[ TF(t,d) = `\text{number of occurrences of term }`{=tex} t
-`\text{ in document }`{=tex} d \]
-
-The notebook implements this with a dictionary that stores each word and
-its count.
-
-### 7. Calculate Inverse Document Frequency (IDF)
-
-The notebook uses:
-
-\[ IDF(t) =
-`\log`{=tex}`\left`{=tex}(`\frac{N}{DF(t)}`{=tex}`\right`{=tex}) \]
+\[
+TFIDF(t,d)=TF(t,d)\times IDF(t)
+\]
 
 Where:
 
--   \(N\) is the total number of documents.
--   (DF(t)) is the number of documents containing the term.
+- \(N\) is the total number of documents.
+- \(DF(t)\) is the number of documents containing term \(t\).
 
-A term appearing in many documents receives a lower IDF value. A less
-common term receives a higher IDF value.
+### C. Cosine Similarity
 
-If a term does not exist in the DF dictionary, its IDF is set to zero.
+Cosine similarity measures the similarity between the query vector and document vectors.
 
-### 8. Calculate TF-IDF
+\[
+Cosine(A,B)=\frac{A\cdot B}{\|A\|\|B\|}
+\]
 
-The weight of a term in a document is calculated as:
+Documents are sorted by similarity score in descending order.
 
-\[ TFIDF(t,d) = TF(t,d) `\times `{=tex}IDF(t) \]
+### D. Boolean Retrieval
 
-The notebook builds a TF-IDF dictionary for every document. These
-document vectors are prepared before searching so they do not need to be
-recalculated for every query.
-
-### 9. Calculate Cosine Similarity
-
-Cosine similarity measures the similarity between the query vector and a
-document vector:
-
-\[ `\text{Cosine Similarity}`{=tex}(A,B) =
-`\frac{A \cdot B}{\|A\|\|B\|}`{=tex} \]
-
-The result is used as the ranking score. A higher score means the
-document vector is more similar to the query vector.
-
-The implementation handles zero-length vectors by returning zero instead
-of dividing by zero.
-
-### 10. Process the search query
-
-The query goes through the same essential preprocessing steps:
-
-1.  Convert to lowercase.
-2.  Extract alphabetic tokens.
-3.  Remove English stop words.
-4.  Apply Porter stemming.
-
-The query is then converted into a TF-IDF vector using the same IDF
-values as the documents.
-
-### 11. TF-IDF ranked search
-
-The ranked search function:
-
-1.  Preprocesses the query.
-2.  Calculates query term frequencies.
-3.  Builds the query TF-IDF vector.
-4.  Calculates cosine similarity against each document vector.
-5.  Keeps documents with a score greater than zero.
-6.  Sorts the results by score in descending order.
-7.  Returns the top 10 results by default.
-
-Each result includes a document ID, category, similarity score, and a
-text preview.
-
-### 12. Boolean retrieval
-
-Boolean search uses the inverted index rather than calculating
-similarity scores.
+Boolean search uses the inverted index.
 
 **AND**
 
-Returns documents that contain every unique query term. The
-implementation intersects the posting lists:
-
-\[ D\_{AND} = P(t_1) `\cap `{=tex}P(t_2)
-`\cap `{=tex}`\dots `{=tex}`\cap `{=tex}P(t_n) \]
+Returns documents containing all query terms.
 
 **OR**
 
-Returns documents that contain at least one query term. The
-implementation unions the posting lists:
+Returns documents containing at least one query term.
 
-\[ D\_{OR} = P(t_1) `\cup `{=tex}P(t_2)
-`\cup `{=tex}`\dots `{=tex}`\cup `{=tex}P(t_n) \]
+Boolean results are ordered by document ID in the current implementation.
 
-The results are sorted by document ID. The web application returns up to
-10 results.
+### E. Category Filtering
 
-### 13. Build the web application
+Users can restrict their search to one of the five news categories or search across all categories.
 
-The notebook creates the project directories and copies the processed
-CSV and index files into the application folder.
+## 7. Search Evaluation
 
-It then creates:
+The project includes an evaluation system to measure search effectiveness.
 
--   `templates/index.html` --- the search page.
--   `static/style.css` --- the visual design.
--   `static/script.js` --- the browser-side search behavior.
--   `backend.py` --- the Flask application and retrieval functions.
+### Test Queries
 
-### 14. Backend and API testing
+The project contains 10 search queries stored in:
 
-The Flask backend loads the processed dataset and JSON index files,
-prepares document vectors, and exposes the search page and API.
+`test_queries.csv`
 
-The notebook imports the backend module and uses Flask's test client to
-test:
+### Relevance Judgments
 
--   A TF-IDF search for `football world cup`.
--   A Boolean `AND` search for `football world` filtered to the `sport`
-    category.
+Relevance judgments are stored in:
 
-The test client sends JSON requests and checks the HTTP response and
-returned search results without requiring a public deployment.
+`evaluation_judgments.json`
 
-### 15. Prepare the project package
+Users can mark retrieved articles as:
 
-The notebook:
+- Relevant
+- Not Relevant
 
--   Updates the backend paths so they are relative to the project
-    directory.
--   Uses the `PORT` environment variable when available.
--   Creates `requirements.txt`.
--   Creates `.gitignore`.
--   Checks that required files exist.
--   Creates a ZIP package for GitHub.
--   Downloads the ZIP file from Google Colab.
+These judgments are used to evaluate retrieval performance.
 
-------------------------------------------------------------------------
+### Evaluation Metrics
 
-## Information Retrieval Methods
+**Precision@10**
 
-### TF-IDF
+Measures the proportion of relevant documents among the top 10 retrieved results.
 
-TF-IDF is the ranked retrieval method. It gives more weight to terms
-that are frequent in a document but relatively uncommon across the whole
-collection.
+**Recall**
 
-The system uses cosine similarity to rank the documents according to
-their similarity to the query.
+Measures the proportion of all judged relevant documents that were retrieved.
 
-### Boolean Retrieval
+**Average Precision (AP)**
 
-Boolean retrieval uses exact term presence in the inverted index.
+Measures the average precision at the positions where relevant documents appear.
 
-  Operator   Meaning
-  ---------- -------------------------------------------------
-  `AND`      A document must contain every query term
-  `OR`       A document must contain at least one query term
+**Mean Average Precision (MAP)**
 
-Boolean results are ordered by document ID in the current
-implementation; they are not ranked by relevance score.
+Calculates the mean of Average Precision across evaluated queries.
 
-## Web Application
+### Evaluation Files
 
-The web interface provides:
+| File | Purpose |
+|---|---|
+| `test_queries.csv` | Test queries |
+| `evaluation_judgments.json` | Relevance judgments |
+| `evaluation_results.csv` | Evaluation metrics |
+| `run_evaluation.py` | Runs evaluation |
+| `failure_analysis.py` | Analyzes weaker retrieval results |
 
--   A search input.
--   A search-method selector (`TF-IDF` or `Boolean`).
--   A Boolean operator selector (`AND` or `OR`).
--   A category selector.
--   A Search button.
--   A results area showing the category, document ID, and text preview.
--   Similarity scores for TF-IDF results.
--   A Boolean match label for Boolean results.
+### Evaluation Results
 
-The page uses a dark interface with responsive layout styling.
+The latest recorded evaluation produced:
 
-## Project Structure
+| Metric | Result |
+|---|---:|
+| Mean Average Precision (MAP) | 0.8661 |
+| Evaluated Queries | 10 |
 
-The application package generated by the notebook has the following
-structure:
+The results depend on the relevance judgments recorded for each query.
 
-``` text
-BBC_News_Search_Engine/
+To run the evaluation:
+
+```bash
+python run_evaluation.py
+```
+
+To run failure analysis:
+
+```bash
+python failure_analysis.py
+```
+
+## 8. Web Application
+
+The project uses Flask as its backend and HTML, CSS, and JavaScript for the frontend.
+
+### Main Features
+
+- Search input.
+- TF-IDF and Boolean search selection.
+- Boolean AND and OR operators.
+- Category filtering.
+- Top-10 search results.
+- Automatically generated article titles from processed text.
+- Similarity scores for TF-IDF results.
+- Boolean Match labels for Boolean results.
+- Relevance judgment buttons.
+
+### See More / See Less
+
+Each search result initially displays a preview of the article.
+
+Users can click **See More** to display the full processed article text.
+
+The button changes to **See Less** to collapse the article back to its preview.
+
+This feature is implemented independently for each search result.
+
+**Note:** The displayed text is the preprocessed and stemmed version, not the original BBC article wording.
+
+## 9. Project Architecture
+
+The system follows this workflow:
+
+```mermaid
+flowchart TD
+    A[BBC News Dataset] --> B[Text Preprocessing]
+    B --> C[Processed CSV]
+    C --> D[Inverted Index and DF]
+    C --> E[TF-IDF Document Vectors]
+    D --> F[Boolean Retrieval]
+    E --> G[TF-IDF Search]
+    H[User Search Query] --> I[Flask Backend]
+    F --> I
+    G --> I
+    I --> J[Category Filtering]
+    J --> K[Top 10 Results]
+    K --> L[HTML CSS JavaScript Interface]
+    L --> M[Relevant / Not Relevant]
+    M --> N[Evaluation]
+    N --> O[Precision Recall AP MAP]
+```
+
+### Main Components
+
+1. Dataset: Contains the BBC news articles.
+2. Preprocessing: Cleans and normalizes the text.
+3. Indexing: Builds the inverted index and DF dictionary.
+4. Retrieval: Implements TF-IDF and Boolean search.
+5. Backend: Handles requests using Flask.
+6. Frontend: Displays search results and user interactions.
+7. Evaluation: Measures retrieval effectiveness.
+
+## 10. Project Structure
+
+```text
+BBC-News-Search-Engine/
 │
 ├── backend.py
+├── build_index.py
+├── download_data.py
+├── evaluation.py
+├── run_evaluation.py
+├── failure_analysis.py
+│
+├── evaluation_judgments.json
+├── evaluation_results.csv
+├── test_queries.csv
 ├── requirements.txt
-├── .gitignore
+├── README.md
 │
 ├── data/
 │   └── bbc_processed.csv
@@ -418,201 +365,178 @@ BBC_News_Search_Engine/
 │   ├── inverted_index.json
 │   └── df_frequency.json
 │
-├── templates/
-│   └── index.html
+├── static/
+│   ├── script.js
+│   └── style.css
 │
-└── static/
-    ├── style.css
-    └── script.js
+└── templates/
+    └── index.html
 ```
 
-The original notebook and raw input dataset may be kept separately from
-the application package.
-
-## Installation
+## 11. Installation
 
 ### Requirements
 
--   Python 3.10 or newer is recommended.
--   pip.
--   The project files listed in the structure above.
+- Python 3.10 or newer recommended.
+- pip.
+- Project files and processed dataset.
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
-``` bash
+```bash
 git clone https://github.com/ahmedabokhanger/BBC-News-Search-Engine.git
 cd BBC-News-Search-Engine
 ```
 
-### 2. Create and activate a virtual environment (recommended)
+### 2. Create a Virtual Environment
 
-Linux / macOS:
-
-``` bash
-python -m venv .venv
-source .venv/bin/activate
+```bash
+python -m venv venv
 ```
 
-Windows:
+Activate on Linux/macOS:
 
-``` powershell
-python -m venv .venv
-.venv\Scripts\activate
+```bash
+source venv/bin/activate
 ```
 
-### 3. Install dependencies
+Activate on Windows:
 
-``` bash
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 4. Download NLTK stop words
+### 4. Download NLTK Stop Words
 
-The backend requests the English stop-word corpus when it starts. If
-needed, download it manually:
+If required:
 
-``` bash
+```bash
 python -c "import nltk; nltk.download('stopwords')"
 ```
 
-## Running the Application
+## 12. Running the Application
 
-From the project root, run:
+Make sure the following files exist:
 
-``` bash
+- `data/bbc_processed.csv`
+- `index/inverted_index.json`
+- `index/df_frequency.json`
+
+Run the Flask backend:
+
+```bash
 python backend.py
 ```
 
-The Flask application listens on port `5000` by default.
+The application listens on port 5000 by default.
 
-Open the following address in a browser:
+Open the local application at:
 
-``` text
+```text
 http://127.0.0.1:5000
 ```
 
-To use a different port on Linux / macOS:
+The project is also deployed on PythonAnywhere. The public deployment URL can be added here:
 
-``` bash
-PORT=8000 python backend.py
-```
+`[Insert PythonAnywhere application URL]`
 
-On Windows PowerShell:
-
-``` powershell
-$env:PORT=8000
-python backend.py
-```
-
-The processed CSV and both JSON index files must exist in their expected
-locations before starting the backend.
-
-## API Usage
+## 13. API Usage
 
 ### Endpoint
 
-``` http
+```http
 POST /api/search
 Content-Type: application/json
 ```
 
-### Request fields
+### Request Fields
 
-  Field        Description              Example
-  ------------ ------------------------ ----------------------
-  `query`      Search terms             `football world cup`
-  `method`     `tfidf` or `boolean`     `tfidf`
-  `operator`   Boolean operator         `AND`
-  `category`   Category name or `All`   `sport`
+| Field | Description | Example |
+|---|---|---|
+| `query` | Search terms | `football world cup` |
+| `method` | `tfidf` or `boolean` | `tfidf` |
+| `operator` | Boolean operator | `AND` |
+| `category` | Category or `All` | `sport` |
 
-### Example: TF-IDF search
+### Example: TF-IDF Search
 
-``` bash
+```bash
 curl -X POST http://127.0.0.1:5000/api/search \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "football world cup",
-    "method": "tfidf",
-    "operator": "AND",
-    "category": "All"
-  }'
+-H "Content-Type: application/json" \
+-d '{
+  "query": "football world cup",
+  "method": "tfidf",
+  "operator": "AND",
+  "category": "All"
+}'
 ```
 
-### Example: Boolean AND search
+### Example: Boolean AND Search
 
-``` bash
+```bash
 curl -X POST http://127.0.0.1:5000/api/search \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "football world",
-    "method": "boolean",
-    "operator": "AND",
-    "category": "sport"
-  }'
+-H "Content-Type: application/json" \
+-d '{
+  "query": "football world",
+  "method": "boolean",
+  "operator": "AND",
+  "category": "sport"
+}'
 ```
 
-### Response
+The API returns JSON containing search information and the retrieved articles.
 
-The API returns JSON containing the original query, selected method,
-total number of returned results, and an array of article results.
+## 14. Testing
 
-For TF-IDF, each result includes a similarity score. For Boolean
-retrieval, the score is `null` because Boolean results are matches
-rather than ranked similarity results.
+The project was tested using Flask's test client.
 
-The API validates empty queries, search methods, Boolean operators, and
-category values.
+Example tests include:
 
-## Testing in Google Colab
+- TF-IDF search for `oil prices rise`.
+- Boolean AND search for `football world`.
+- Boolean OR search for `football world`.
+- Category filtering using `sport` and `business`.
 
-The notebook includes tests for the main project components:
+The tests verify HTTP responses, result counts, document IDs, categories, titles, and similarity scores.
 
-1.  Dataset inspection and preprocessing.
-2.  Inverted-index construction and saving.
-3.  Loading the saved index.
-4.  TF-IDF vector preparation.
-5.  Cosine similarity calculation.
-6.  Query preprocessing and ranked retrieval.
-7.  Boolean `AND` and `OR` retrieval.
-8.  Backend module loading.
-9.  TF-IDF API request.
-10. Boolean API request with category filtering.
-11. Required-file checks and ZIP package creation.
+The evaluation scripts also test retrieval effectiveness using the saved relevance judgments.
 
-To reproduce the notebook workflow, upload the original dataset to the
-expected Colab path, then run the notebook cells in order.
+## 15. Important Notes
 
-## Important Notes
+- The processed dataset contains 2,225 articles.
+- The backend uses the processed CSV and JSON index files.
+- Document IDs correspond to zero-based row positions in the processed dataset.
+- Keep the CSV row order unchanged after building the index.
+- The inverted index and DF dictionary must be generated from the same processed dataset.
+- Boolean results are ordered by document ID, not by similarity score.
+- Article titles are generated from the first words of processed text.
+- See More displays the full processed article text.
+- Evaluation metrics depend on the completeness and correctness of relevance judgments.
+- The raw dataset is not required to run the application when the processed dataset and index files are already included.
 
--   The notebook expects the raw input file at `/content/bbc-text.csv`.
--   The processed dataset is saved as `bbc_processed.csv`.
--   Document IDs are the zero-based row positions in the processed
-    dataset. Keep the CSV row order unchanged after building the index.
--   The inverted index and DF dictionary must be generated from the same
-    processed dataset used by the backend.
--   The index stores each term once per document; term repetition is
-    handled separately by TF in the ranked retrieval method.
--   The current Boolean implementation sorts matches by document ID, not
-    by a relevance score.
--   The Flask test client verifies API behavior locally; it does not by
-    itself publish the application to the internet.
--   The notebook creates a ZIP package for GitHub and downloads it
-    through the Colab files interface.
+## 16. Team
 
-## Team
+- Ahmed Mahmoud Ahmed
+- Ahmed Ehab Abou El-Yazid
+- Ahmed Ali Ahmed
+- Ahmed Abokhanger
 
--   Ahmed Mahmoud Ahmed
--   Ahmed Ehab Abou El-Yazid
--   Ahmed Ali Ahmed
--   Ahmed Abokhanger
+**Course:** Information Retrieval & Web Search (DSC3101)
 
-**University:** Badr University in Assiut\
+**Project:** BBC News Search Engine
+
+**University:** Badr University in Assiut
+
 **School:** Artificial Intelligence & Data Management
 
-------------------------------------------------------------------------
+---
 
 ## License
 
-This repository was prepared as an academic course project. Add a
-license file if you intend to distribute or reuse the project under
-specific terms.
+This repository was prepared as an academic course project. Add a license file if you intend to distribute or reuse the project under specific terms.
